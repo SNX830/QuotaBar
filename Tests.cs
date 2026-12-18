@@ -17,8 +17,9 @@ class Tests{
             var x=Usage.CodexApi(@"{""rate_limit"":{""primary_window"":{""used_percent"":97,""limit_window_seconds"":18000,""reset_at"":2000000000},""secondary_window"":{""used_percent"":46,""limit_window_seconds"":604800,""reset_at"":2000055555}}}");
             Check(x.values[0].Label=="3%" && x.values[1].Label=="54%" && x.live);
             var screen=new System.Drawing.Rectangle(0,0,1920,1080);
-            Check(App.Visible(new App.R{t=1032,r=1920,b=1080},screen));
-            Check(!App.Visible(new App.R{t=1078,r=1920,b=1126},screen));
+            Check(App.Visible(new App.R{l=1500,t=1040,r=1800,b=1070},screen));
+            Check(App.Visible(new App.R{l=1500,t=1070,r=1800,b=1100},screen));
+            Check(!App.Visible(new App.R{l=1500,t=1078,r=1800,b=1108},screen));
             Panel.sources=new[]{u,v};
             foreach(bool detail in new[]{true,false}){
                 var p=new Panel(detail);

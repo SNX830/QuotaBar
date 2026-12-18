@@ -21,6 +21,7 @@ class App : Application {
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr z,int x,int y,int w,int height,uint flags);
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint cmd);
     [StructLayout(LayoutKind.Sequential)] struct Margins {public int l,r,t,b;}
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
     [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr h,ref Margins m);
@@ -69,20 +70,33 @@ class App : Application {
             SetWindowPos(h,new IntPtr(-1),x,y,width,height,0x10);
         if(!w.IsVisible) w.Show();
     }
+    // True while some of the meter is still on screen, so it slides in and out with an auto-hidden taskbar.
     public static bool Visible(R a,D.Rectangle screen){
-        var rect=D.Rectangle.FromLTRB(a.l,a.t,a.r,a.b);
-        var cut=D.Rectangle.Intersect(rect,screen);
-        return cut.Width>=rect.Width-2 && cut.Height>=rect.Height-2 && Math.Min(cut.Width,cut.Height)>=24;
+        var cut=D.Rectangle.Intersect(D.Rectangle.FromLTRB(a.l,a.t,a.r,a.b),screen);
+        return cut.Width>=4 && cut.Height>=4;
     }
+    // True when window top is above window below in the z-order.
+    static bool Above(IntPtr top,IntPtr below){
+        IntPtr w=below;
+        for(int i=0;i<2000 && w!=IntPtr.Zero;i++){w=GetWindow(w,3);if(w==top)return true;}
+        return false;
+    }
+    R lastBar;
+    DateTime moved;
+    DispatcherTimer fast;
     void Follow(){
         var h=FindWindow("Shell_TrayWnd",null);
         R a,t;
         if(onlyTray || !IsWindowVisible(h) || !GetWindowRect(h,out a)){bar.Hide();return;}
         var screen=F.Screen.FromHandle(h).Bounds;
+        // A full-screen window hides the meter unless the taskbar is shown over it.
         var active=GetForegroundWindow();
-        if(!Visible(a,screen) || (active!=h && GetWindowRect(active,out t) && t.l<=screen.Left && t.r>=screen.Right && t.t<=screen.Top && t.b>=screen.Bottom && F.Control.MousePosition.Y<a.t)){
+        if(active!=h && GetWindowRect(active,out t) && t.l<=screen.Left && t.r>=screen.Right && t.t<=screen.Top && t.b>=screen.Bottom && !Above(h,active)){
             bar.Hide();return;
         }
+        // Poll every frame while the taskbar moves, then slow down again.
+        if(a.l!=lastBar.l || a.t!=lastBar.t || a.r!=lastBar.r || a.b!=lastBar.b){lastBar=a;moved=DateTime.Now;}
+        fast.Interval=TimeSpan.FromMilliseconds((DateTime.Now-moved).TotalMilliseconds<600?15:80);
         double s=GetDpiForWindow(h)/96.0;
         if(s<=0) return;
         Panel.narrow=a.r-a.l<a.b-a.t;
@@ -91,8 +105,11 @@ class App : Application {
         int gap=(int)((8+offset)*s);
         int x=Panel.narrow?a.l+(a.r-a.l-width)/2:(tray?t.l:a.r-(int)(240*s))-width-gap;
         int y=Panel.narrow?(tray?t.t:a.b-(int)(180*s))-height-gap:a.t+(a.b-a.t-height)/2;
-        if(x<a.l || y<a.t || x+width>a.r || y+height>a.b){bar.Hide();return;}
+        if(x<a.l || y<a.t || x+width>a.r || y+height>a.b || !Visible(new R{l=x,t=y,r=x+width,b=y+height},screen)){bar.Hide();return;}
         Put(bar,small,x,y,s);
+        // The taskbar comes to the front when it appears or is clicked: stay above it so clicks reach the meter.
+        var me=new WindowInteropHelper(bar).Handle;
+        if(Above(h,me)) SetWindowPos(me,new IntPtr(-1),0,0,0,0,0x13);
     }
     void Details(){
         if(info.IsVisible){info.Hide();return;}
@@ -210,7 +227,7 @@ class App : Application {
         Exit+=delegate{icon.Visible=false;icon.Dispose();menu.Dispose();};
         if(smoke){Details();info.Hide(); Dispatcher.BeginInvoke(new Action(()=>Shutdown()));return;}
         if(!File.Exists(prefs)){StartupOption(true);Save();}
-        var fast=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
+        fast=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
         fast.Tick+=delegate{Follow();};fast.Start();
         slow=new DispatcherTimer{Interval=TimeSpan.FromSeconds(Usage.interval)};
         slow.Tick+=delegate{Refresh();};slow.Start();Refresh();
