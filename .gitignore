@@ -1,0 +1,6 @@
+*.exe
+*.log
+temp/
+sample.json
+status.txt
+*.zip

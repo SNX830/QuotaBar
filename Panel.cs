@@ -1,0 +1,78 @@
+using System;
+using System.Windows;
+using System.Windows.Media;
+using System.Globalization;
+using System.Linq;
+
+class Panel : FrameworkElement {
+    public static Usage[] sources={new Usage(),new Usage()};
+    public static bool[] enabled={true,true};
+    public static bool narrow;
+    readonly bool detail;
+    public Panel(bool big){detail=big; IsHitTestVisible=true;}
+    public int Count {get{return enabled.Count(x=>x);}}
+    public double W {get{return detail?380:narrow?88:Count*156+4;}}
+    public double H {get{return detail?Count*125+48:narrow?Count*50+6:30;}}
+    static Brush Ink(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
+    static Brush muted=Ink("#B9C9DF"),white=Ink("#F6FAFF"),track=Ink("#384559");
+    static Brush[] colors={Ink("#FF996C"),Ink("#6DACFF")};
+    void Text(DrawingContext dc,string label,double x,double y,double size,Brush ink,bool bold=false){
+        var ft=new FormattedText(label,CultureInfo.GetCultureInfo("fr-FR"),FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,bold?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal),size,ink,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(ft,new Point(x,y));
+    }
+    static void Ring(DrawingContext dc,double x,double y,double r,Brush ink,Meter m){
+        double width=r>10?5:2.6;
+        dc.DrawEllipse(null,new Pen(track,width),new Point(x,y),r,r);
+        if(m==null || !m.Valid || m.left<=0) return;
+        var pen=new Pen(ink,width){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+        if(m.left>=100){dc.DrawEllipse(null,pen,new Point(x,y),r,r);return;}
+        double angle=m.left*Math.PI/50;
+        var path=new StreamGeometry();
+        using(var g=path.Open()){
+            g.BeginFigure(new Point(x,y-r),false,false);
+            g.ArcTo(new Point(x+r*Math.Sin(angle),y-r*Math.Cos(angle)),new Size(r,r),0,m.left>50,SweepDirection.Clockwise,true,false);
+        }
+        dc.DrawGeometry(null,pen,path);
+    }
+    protected override void OnRender(DrawingContext dc){
+        dc.DrawRoundedRectangle(new LinearGradientBrush(InkColor("#F3223047"),InkColor("#F5111723"),60),
+            new Pen(Ink("#48566B"),1),new Rect(.5,.5,W-1,H-1),detail?14:9,detail?14:9);
+        if(detail){
+            Text(dc,"Quotas restants",18,11,17,white,true);
+            Text(dc,"5 HEURES   /   7 JOURS",251,17,10,muted,true);
+        }
+        int row=0;
+        for(int i=0;i<2;i++){
+            if(!enabled[i]) continue;
+            Usage u=sources[i]; Brush color=colors[i];
+            double y=45+125*row;
+            if(detail){
+                dc.DrawLine(new Pen(track,1),new Point(18,y),new Point(W-18,y));
+                dc.DrawEllipse(color,null,new Point(24,y+22),4.5,4.5);
+                Text(dc,i==0?"Claude Code":"ChatGPT / Codex",36,y+11,15,white,true);
+                string seen=u.seen==default(DateTime)?"En attente":u.seen.ToString("'Relevé le 'dd/MM' à 'HH:mm");
+                Text(dc,seen,246,y+14,11,muted);
+            }
+            for(int j=0;j<2;j++){
+                Meter m=u.values[j];
+                if(detail){
+                    double x=18+177*j;
+                    Ring(dc,x+25,y+74,22,color,m);
+                    Text(dc,j==0?"5 heures":"Semaine",x+60,y+43,12,muted);
+                    Text(dc,Usage.Show(m),x+59,y+57,24,white,true);
+                    string date=m==null?"Indisponible":!m.Valid?"Relevé expiré":DateTimeOffset.FromUnixTimeSeconds(m.reset).ToLocalTime().ToString("'↻ 'dd/MM' à 'HH:mm");
+                    Text(dc,date,x+60,y+91,11,muted);
+                } else {
+                    double x=narrow?6:9+row*156+j*76, top=narrow?3+50*row+25*j:3;
+                    Ring(dc,x+9,top+12,7,color,m);
+                    Text(dc,j==0?"5h":"7j",x+21,top+5,10.5,muted,true);
+                    Text(dc,Usage.Show(m),x+37,top+3,12.5,white,true);
+                }
+            }
+            row++;
+        }
+    }
+    static Color InkColor(string s){return (Color)ColorConverter.ConvertFromString(s);}
+}
+
