@@ -12,6 +12,8 @@ Indicateur Windows des quotas **restants** de Claude Code et de Codex, sur cinq 
 2. Choisir **O** pour connecter Claude Code, puis relancer Claude Code et envoyer une requête. Choisir **N** pour utiliser uniquement Codex et décocher Claude dans le menu.
 3. L’indicateur n’a ni fond ni contour : il prend l’apparence de la barre des tâches, transparente ou non. Cliquer sur les anneaux ou sur l’icône dans la zone de notification ouvre les détails dans un panneau en verre acrylique, comme les menus de Windows 11. Échap ou un clic à l’extérieur ferme le panneau. Le clic droit permet de sélectionner les services, de déplacer l’indicateur, de l’actualiser, de gérer le démarrage ou de quitter.
 
+4. Pour garder un œil sur les quotas pendant une session de travail, cocher **Fenêtre flottante** dans le clic droit. Cette petite fenêtre en verre reste au premier plan sans prendre le focus. Elle se déplace en la glissant, et un clic l’ouvre en détail. Son clic droit permet de **figer la position** (elle ne bouge plus, et un clic ouvre les détails) ou de la fermer. Elle reste affichée et à sa place après un redémarrage, jusqu’à ce qu’on la ferme.
+
 L’installation copie QuotaBar.exe dans %LOCALAPPDATA%\QuotaBar. Le premier lancement active le démarrage à l’ouverture de session via la valeur QuotaBar de HKCU\Software\Microsoft\Windows\CurrentVersion\Run. Pour une mise à jour, quitter l'application avant de relancer l'installateur.
 
 ## Sources et limites

@@ -8,11 +8,12 @@ class Panel : FrameworkElement {
     public static Usage[] sources={new Usage(),new Usage()};
     public static bool[] enabled={true,true};
     public static bool narrow;
-    readonly bool detail;
-    public Panel(bool big){detail=big; IsHitTestVisible=true;}
+    readonly bool detail,floating;
+    public Panel(bool big,bool floats=false){detail=big; floating=floats; IsHitTestVisible=true;}
     public int Count {get{return enabled.Count(x=>x);}}
-    public double W {get{return detail?380:narrow?88:Count*156+4;}}
-    public double H {get{return detail?Count*125+48:narrow?Count*50+6:30;}}
+    // floating: the movable always-on-top window, one provider per line.
+    public double W {get{return detail?380:floating?164:narrow?88:Count*156+4;}}
+    public double H {get{return detail?Count*125+48:floating?Count*26+10:narrow?Count*50+6:30;}}
     static Brush Ink(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
     // Follows the Windows taskbar theme (light or dark), like the system flyouts.
     public static bool light;
@@ -44,7 +45,7 @@ class Panel : FrameworkElement {
     protected override void OnRender(DrawingContext dc){
         // No background: the panel shows the Windows acrylic behind it, and the bar shows the
         // taskbar itself. Alpha 1 keeps the bar clickable while staying invisible.
-        dc.DrawRectangle(detail?Brushes.Transparent:Ink("#01000000"),null,new Rect(0,0,W,H));
+        dc.DrawRectangle(detail||floating?Brushes.Transparent:Ink("#01000000"),null,new Rect(0,0,W,H));
         if(detail){
             Text(dc,"Quotas restants",18,11,17,white,true);
             Text(dc,"5 HEURES   /   7 JOURS",251,17,10,muted,true);
@@ -71,7 +72,7 @@ class Panel : FrameworkElement {
                     string date=m==null?"Indisponible":m.When;
                     Text(dc,date,x+60,y+91,11,muted);
                 } else {
-                    double x=narrow?6:9+row*156+j*76, top=narrow?3+50*row+25*j:3;
+                    double x=floating?9+j*76:narrow?6:9+row*156+j*76, top=floating?5+26*row:narrow?3+50*row+25*j:3;
                     Ring(dc,x+9,top+12,7,color,m);
                     Text(dc,j==0?"5h":"7j",x+21,top+5,10.5,muted,true);
                     Text(dc,Usage.Show(m),x+37,top+3,12.5,white,true);
