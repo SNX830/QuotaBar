@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not exist QuotaBar.exe call build.cmd
+call build.cmd
 if not exist QuotaBar.exe goto fail
 set "dest=%LOCALAPPDATA%\QuotaBar"
 if not exist "%dest%" mkdir "%dest%"

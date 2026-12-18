@@ -24,13 +24,7 @@ class Tests{
             foreach(bool detail in new[]{true,false}){
                 var p=new Panel(detail);
                 p.Measure(new Size(p.W,p.H));p.Arrange(new Rect(0,0,p.W,p.H));p.UpdateLayout();
-                var bmp=new RenderTargetBitmap((int)p.W*2,(int)p.H*2,192,192,PixelFormats.Pbgra32);
-                // Previews sit on a dark backdrop standing in for the taskbar and the acrylic.
-                var back=new DrawingVisual();
-                using(var dc=back.RenderOpen())dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x20,0x20,0x20)),null,new Rect(0,0,p.W,p.H),detail?8:0,detail?8:0);
-                bmp.Render(back);bmp.Render(p);
-                var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-                using(var f=File.Create(detail?"detail.png":"bar.png"))png.Save(f);
+                new RenderTargetBitmap((int)p.W,(int)p.H,96,96,PixelFormats.Pbgra32).Render(p);
             }
             var real=Usage.Latest();
             var cl=Usage.ClaudeNow(); var cx=Usage.CodexNow();

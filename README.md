@@ -1,53 +1,121 @@
+<div align="center">
+
 # QuotaBar
 
-Indicateur Windows des quotas **restants** de Claude Code et de Codex, sur cinq heures et sept jours. Les anneaux orange représentent Claude et les bleus représentent Codex.
+**Les quotas de Claude Code et de Codex, d'un coup d'œil, dans la barre des tâches Windows.**
 
-![Barre avec données de démonstration](bar.png)
+![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?logo=windows11&logoColor=white)
+![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
+![Aucune dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-2EA043)
 
-![Panneau avec données de démonstration](detail.png)
+![QuotaBar : la barre, le panneau de détails et la fenêtre flottante](docs/apercu.png)
+
+</div>
+
+QuotaBar affiche ce qu'il te **reste** sur les limites de 5 heures et de 7 jours de **Claude Code** (en orange) et de **ChatGPT / Codex** (en bleu). Plus besoin d'ouvrir les réglages de chaque appli pour savoir si tu peux lancer une longue session.
+
+## Fonctionnalités
+
+- **Dans la barre des tâches** : quatre petits anneaux à côté de l'horloge, sans fond ni contour. Ils prennent l'apparence de ta barre, qu'elle soit transparente ou non, en thème sombre comme en thème clair.
+- **Panneau de détails** : un clic ouvre un panneau en verre acrylique, dans le style des menus de Windows 11. Il affiche le pourcentage restant et l'heure exacte de la prochaine réinitialisation de chaque limite.
+- **Fenêtre flottante** : une mini-fenêtre toujours au premier plan, pratique pendant une session de travail. Tu la glisses où tu veux, puis tu peux la figer à sa place. Elle ne prend jamais le focus et n'apparaît pas dans Alt+Tab.
+- **Valeurs en direct** : QuotaBar lit les mêmes chiffres que les applis officielles. La consommation faite sur un autre appareil (téléphone, autre PC, web) est donc prise en compte.
+- **Actualisation réglable** : de 30 secondes à 10 minutes.
+- **Barre masquée automatiquement** : l'indicateur glisse avec la barre des tâches quand elle se cache et reste cliquable dès qu'elle réapparaît.
+- **Léger et autonome** : un seul exécutable d'environ 50 Ko, sans installation de SDK ni droits administrateur. Il démarre avec Windows si tu le souhaites.
+
+<table>
+<tr>
+<td align="center"><img src="docs/panneau.png" alt="Panneau de détails" width="420"><br><sub>Panneau de détails</sub></td>
+<td align="center"><img src="docs/flottante.png" alt="Fenêtre flottante" width="260"><br><sub>Fenêtre flottante</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/barre.png" alt="Indicateur dans la barre des tâches" width="620"><br><sub>Indicateur dans la barre des tâches</sub></p>
+
+<sub>Les images sont générées avec des données de démonstration (`QuotaBar.exe --previews`).</sub>
 
 ## Installation
 
-1. Sous Windows 10 récent ou 11 x64 avec .NET Framework 4.8, extraire le ZIP puis lancer **Installer.cmd**. Depuis les sources, le script compile automatiquement avec le compilateur Windows. Aucune installation de SDK ni élévation requise.
-2. Choisir **O** pour connecter Claude Code, puis relancer Claude Code et envoyer une requête. Choisir **N** pour utiliser uniquement Codex et décocher Claude dans le menu.
-3. L’indicateur n’a ni fond ni contour : il prend l’apparence de la barre des tâches, transparente ou non. Cliquer sur les anneaux ou sur l’icône dans la zone de notification ouvre les détails dans un panneau en verre acrylique, comme les menus de Windows 11. Échap ou un clic à l’extérieur ferme le panneau. Le clic droit permet de sélectionner les services, de déplacer l’indicateur, de l’actualiser, de gérer le démarrage ou de quitter.
+**Prérequis** : Windows 10 récent ou Windows 11 (x64). .NET Framework 4.8 est déjà inclus dans Windows.
 
-4. Pour garder un œil sur les quotas pendant une session de travail, cocher **Fenêtre flottante** dans le clic droit. Cette petite fenêtre en verre reste au premier plan sans prendre le focus. Elle se déplace en la glissant, et un clic l’ouvre en détail. Son clic droit permet de **figer la position** (elle ne bouge plus, et un clic ouvre les détails) ou de la fermer. Elle reste affichée et à sa place après un redémarrage, jusqu’à ce qu’on la ferme.
+1. Télécharge le projet (**Code → Download ZIP**, puis extrais-le) ou clone-le :
+   ```powershell
+   git clone https://github.com/SNX830/QuotaBar.git
+   ```
+2. Lance **`Installer.cmd`**. Il compile QuotaBar avec le compilateur fourni par Windows, le copie dans `%LOCALAPPDATA%\QuotaBar` et le démarre. Il propose aussi d'activer la ligne de statut de Claude Code, une source de secours facultative : tu peux répondre **N**.
+3. **Codex** fonctionne tout de suite, à condition d'être connecté dans l'appli Codex.
+4. **Claude Code** : fais clic droit sur l'indicateur → **Connecter Claude Code…**, puis valide la connexion dans ton navigateur. Cette étape n'est à faire qu'une fois.
 
-L’installation copie QuotaBar.exe dans %LOCALAPPDATA%\QuotaBar. Le premier lancement active le démarrage à l’ouverture de session via la valeur QuotaBar de HKCU\Software\Microsoft\Windows\CurrentVersion\Run. Pour une mise à jour, quitter l'application avant de relancer l'installateur.
+Pour mettre à jour, quitte QuotaBar (clic droit → **Quitter**) puis relance `Installer.cmd`.
 
-## Sources et limites
+## Utilisation
 
-- **En direct (par défaut)** : toutes les 60 secondes (réglable de 30 secondes à 10 minutes via **Actualisation** dans le clic droit), QuotaBar interroge les mêmes adresses que les applis officielles, avec les jetons de connexion déjà présents sur le PC. Le jeton Codex (CODEX_HOME\auth.json) n'est envoyé qu'à chatgpt.com, celui de Claude Code (CLAUDE_CONFIG_DIR\.credentials.json) qu'à anthropic.com / claude.com. Les valeurs incluent donc la consommation faite depuis un autre appareil. Ces adresses ne sont pas documentées publiquement et peuvent changer.
-- **Claude** : l'appli de bureau garde sa connexion chiffrée et n'exécute pas la ligne de statut. Il faut donc connecter Claude Code une fois en terminal via le menu **Connecter Claude Code…** (équivalent de `claude auth login`). QuotaBar renouvelle ensuite le jeton lui-même quand il expire.
-- **Secours local** : si le serveur est injoignable, QuotaBar affiche le dernier relevé local (journaux JSONL de Codex sous CODEX_HOME\sessions, ou cache de la ligne de statut Claude Code en terminal) et l'indique à la place de l'heure. Un quota dont l'échéance est passée est affiché à 100 %.
+| Action | Effet |
+| --- | --- |
+| Clic sur l'indicateur ou sur l'icône de notification | Ouvre ou ferme le panneau de détails. Échap ou un clic ailleurs le ferme aussi. |
+| Clic droit → **Claude Code** / **ChatGPT / Codex** | Affiche ou masque un service. |
+| Clic droit → **Fenêtre flottante** | Affiche ou masque la mini-fenêtre toujours visible. |
+| Clic droit → **Actualisation** | Choisit l'intervalle : 30 s, 1, 2, 5 ou 10 min. |
+| Clic droit → **Icône seule** | Garde seulement l'icône dans la zone de notification. |
+| Clic droit → **Décaler** / **Rapprocher de l'horloge** | Ajuste la position de l'indicateur dans la barre. |
+| Clic droit → **Démarrer avec Windows** | Active ou désactive le lancement à l'ouverture de session. |
+| Fenêtre flottante : glisser | La déplace. Un simple clic ouvre les détails. |
+| Fenêtre flottante : clic droit → **Figer la position** | La verrouille sur place. Le même menu permet de la fermer. |
 
-QuotaBar ne contacte aucun autre serveur et ne lit aucune clé d'API. Pour la ligne de statut Claude en terminal (facultative) :
+Sous les deux anneaux de chaque service, le panneau indique la date de la prochaine réinitialisation. À droite du nom, il affiche l'heure du dernier relevé, ou la raison d'un souci (« Hors ligne », « Session expirée », etc.).
 
-~~~cmd
-"%LOCALAPPDATA%\QuotaBar\QuotaBar.exe" --claude
-~~~
+## Confidentialité et fonctionnement
 
-Pour arrêter cette collecte, utiliser --disconnect.
+QuotaBar n'a **ni serveur, ni télémétrie, ni compte**. Il réutilise les connexions déjà présentes sur ton PC :
 
-La petite fenêtre suit la géométrie de la barre principale de l’Explorateur Windows, y compris lorsqu’elle sort de l’écran. Elle ne réserve pas d’espace. Un chevauchement reste possible avec beaucoup d’applications ouvertes. Les réglages de décalage et le mode « Icône seule » sont accessibles dans le menu. Sur une barre verticale étroite, seule l’icône peut apparaître. Les barres de remplacement et celles des écrans secondaires ne sont pas prises en charge.
+| Service | Jeton lu | Seule adresse contactée |
+| --- | --- | --- |
+| Codex | `%USERPROFILE%\.codex\auth.json` (ou `CODEX_HOME`) | `chatgpt.com` |
+| Claude Code | `%USERPROFILE%\.claude\.credentials.json` (ou `CLAUDE_CONFIG_DIR`) | `api.anthropic.com`, `platform.claude.com` |
+
+- Chaque jeton n'est envoyé **qu'au service qui l'a émis**, pour lire tes propres quotas.
+- Quand le jeton Claude expire, QuotaBar le renouvelle comme le fait Claude Code et réécrit le fichier.
+- L'appli de bureau Claude garde sa connexion chiffrée et ne la partage pas. C'est pour ça que l'étape **Connecter Claude Code…** est nécessaire.
+- **Secours hors ligne** : si un serveur ne répond pas, QuotaBar affiche le dernier relevé local. Pour Codex, il le lit dans les journaux de session ; pour Claude Code en terminal, dans le cache de la ligne de statut. Un quota dont l'échéance est passée s'affiche à 100 %.
+
+Seuls des pourcentages, des échéances et tes réglages sont enregistrés, dans `%LOCALAPPDATA%\QuotaBar`.
+
+## Limites
+
+- Les adresses de quotas utilisées sont celles des applis officielles. Elles ne sont pas documentées publiquement et peuvent changer sans préavis.
+- Les limites des conversations ChatGPT classiques ne sont pas incluses : seules celles de Codex le sont.
+- L'indicateur suit la barre des tâches de l'écran principal. Les barres des écrans secondaires et les barres de remplacement ne sont pas prises en charge. Sur une barre verticale étroite, seule l'icône peut apparaître.
+- Avec beaucoup d'applications ouvertes, l'indicateur peut chevaucher des icônes. Dans ce cas, utilise **Décaler** ou **Icône seule**.
+
+## Désinstallation
+
+1. Clic droit → décoche **Démarrer avec Windows**, puis **Quitter**.
+2. Si tu as activé la ligne de statut de Claude Code à l'installation, retire-la :
+   ```powershell
+   & "$env:LOCALAPPDATA\QuotaBar\QuotaBar.exe" --disconnect
+   ```
+3. Supprime le dossier `%LOCALAPPDATA%\QuotaBar`.
 
 ## Développement
 
-Lancer build.cmd pour reconstruire puis exécuter dans une invite de commandes du projet :
+Le projet est en C# (WPF et WinForms), sans dépendance externe. Il se compile avec le `csc.exe` de .NET Framework, présent sur tout Windows.
 
-~~~cmd
-start /wait "" QuotaBar.exe --test
-type test.log
-start /wait "" QuotaBar.exe --smoke
-~~~
+```powershell
+.\build.cmd                                              # compile QuotaBar.exe
+Start-Process -Wait .\QuotaBar.exe --test; Get-Content test.log
+Start-Process -Wait .\QuotaBar.exe --smoke               # crée le panneau et l'icône sans rien configurer
+Start-Process -Wait .\QuotaBar.exe --previews            # régénère les images de docs\
+```
 
-Le premier test vérifie les calculs, les positions visible et masquée, génère les deux aperçus fictifs, puis cherche un relevé local Codex sans en enregistrer les valeurs. Le second teste la création du panneau et de l’icône sans configurer le démarrage.
+| Fichier | Rôle |
+| --- | --- |
+| `App.cs` | Fenêtres, suivi de la barre des tâches, menus, réglages |
+| `Panel.cs` | Dessin des anneaux, de la barre, du panneau et de la fenêtre flottante |
+| `Usage.cs` | Lecture des quotas en direct et en secours local |
+| `Setup.cs` | Ajout ou retrait de la ligne de statut de Claude Code |
+| `Tests.cs`, `Previews.cs` | Tests et génération des images du README |
 
-## Retrait
+---
 
-Décocher le démarrage avec Windows puis quitter QuotaBar. Dans une invite de commandes, exécuter la commande ci-dessous avant de supprimer le dossier %LOCALAPPDATA%\QuotaBar. Le retrait de la ligne gérée réécrit le JSON après sauvegarde. Si la ligne a été intégrée manuellement, la retirer du script personnalisé.
-
-~~~cmd
-"%LOCALAPPDATA%\QuotaBar\QuotaBar.exe" --disconnect
-~~~
+<sub>QuotaBar est un projet indépendant, sans lien avec Anthropic ni OpenAI. Claude et Claude Code sont des marques d'Anthropic ; ChatGPT et Codex sont des marques d'OpenAI.</sub>
