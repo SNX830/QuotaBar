@@ -11,7 +11,11 @@ class Tests{
             Check(u.values[0].Label=="38%" && u.values[1].Label=="65%");
             var v=Usage.Codex(@"{""timestamp"":""2026-01-01T10:00:00Z"",""type"":""event_msg"",""payload"":{""type"":""token_count"",""rate_limits"":{""primary"":{""window_minutes"":300,""used_percent"":85,""resets_at"":2000000000},""secondary"":{""window_minutes"":10080,""used_percent"":48,""resets_at"":2000055555}}}}");
             Check(v.values[0].Label=="15%" && v.values[1].Label=="52%");
-            Check(new Meter{reset=1}.Label=="—" && Usage.Claude("{}").values[0]==null);
+            Check(new Meter{left=10,reset=1}.Label=="100%" && Usage.Claude("{}").values[0]==null);
+            var c=Usage.ClaudeApi(@"{""five_hour"":{""utilization"":12.5,""resets_at"":""2033-05-18T03:33:20.000000+00:00""},""seven_day"":{""utilization"":40,""resets_at"":null}}");
+            Check(c.values[0].Label=="88%" && c.values[0].reset==2000000000 && c.values[1].Label=="60%" && c.values[1].When=="Fenêtre non entamée");
+            var x=Usage.CodexApi(@"{""rate_limit"":{""primary_window"":{""used_percent"":97,""limit_window_seconds"":18000,""reset_at"":2000000000},""secondary_window"":{""used_percent"":46,""limit_window_seconds"":604800,""reset_at"":2000055555}}}");
+            Check(x.values[0].Label=="3%" && x.values[1].Label=="54%" && x.live);
             var screen=new System.Drawing.Rectangle(0,0,1920,1080);
             Check(App.Visible(new App.R{t=1032,r=1920,b=1080},screen));
             Check(!App.Visible(new App.R{t=1078,r=1920,b=1126},screen));
@@ -25,7 +29,8 @@ class Tests{
                 using(var f=File.Create(detail?"detail.png":"bar.png"))png.Save(f);
             }
             var real=Usage.Latest();
-            File.WriteAllText("test.log","OK. Codex local: "+(real.seen!=default(DateTime)));
+            var cl=Usage.ClaudeNow(); var cx=Usage.CodexNow();
+            File.WriteAllText("test.log","OK. Codex local: "+(real.seen!=default(DateTime))+" | Codex direct: "+(cx.live?"oui":cx.note)+" | Claude direct: "+(cl.live?"oui":cl.note));
             return 0;
         }catch(Exception e){File.WriteAllText("test.log",e.ToString());return 1;}
     }

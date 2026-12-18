@@ -16,15 +16,17 @@ L’installation copie QuotaBar.exe dans %LOCALAPPDATA%\QuotaBar. Le premier lan
 
 ## Sources et limites
 
-- La lecture locale a lieu toutes les 15 secondes. Le panneau précise la date de chaque relevé et les prochaines réinitialisations en heure locale. Un tiret indique un quota absent ou expiré. Les valeurs sont arrondies. Une consommation depuis un autre appareil peut rester invisible jusqu’à la prochaine activité locale.
-- Codex lit les événements token_count des 12 derniers journaux JSONL sous CODEX_HOME\sessions (par défaut %USERPROFILE%\.codex\sessions), jusqu’à 16 Mio par fichier. Seules les limites Codex sur 300 et 10 080 minutes sont retenues. Les limites des conversations ChatGPT classiques ne sont pas incluses. Le format local peut évoluer.
-- Claude utilise [statusLine](https://code.claude.com/docs/en/statusline) et les champs rate_limits disponibles selon le forfait. L’intégration vise Claude Code en terminal. Elle sauvegarde settings.json à côté du fichier avant modification et respecte CLAUDE_CONFIG_DIR. Une ligne personnalisée existante reste intacte. Dans ce cas, transmettre une copie du JSON reçu sur stdin à la commande suivante depuis le script existant et ignorer sa sortie si nécessaire.
+- **En direct (par défaut)** : toutes les 60 secondes, QuotaBar interroge les mêmes adresses que les applis officielles, avec les jetons de connexion déjà présents sur le PC. Le jeton Codex (CODEX_HOME\auth.json) n'est envoyé qu'à chatgpt.com, celui de Claude Code (CLAUDE_CONFIG_DIR\.credentials.json) qu'à anthropic.com / claude.com. Les valeurs incluent donc la consommation faite depuis un autre appareil. Ces adresses ne sont pas documentées publiquement et peuvent changer.
+- **Claude** : l'appli de bureau garde sa connexion chiffrée et n'exécute pas la ligne de statut. Il faut donc connecter Claude Code une fois en terminal via le menu **Connecter Claude Code…** (équivalent de `claude auth login`). QuotaBar renouvelle ensuite le jeton lui-même quand il expire.
+- **Secours local** : si le serveur est injoignable, QuotaBar affiche le dernier relevé local (journaux JSONL de Codex sous CODEX_HOME\sessions, ou cache de la ligne de statut Claude Code en terminal) et l'indique à la place de l'heure. Un quota dont l'échéance est passée est affiché à 100 %.
+
+QuotaBar ne contacte aucun autre serveur et ne lit aucune clé d'API. Pour la ligne de statut Claude en terminal (facultative) :
 
 ~~~cmd
 "%LOCALAPPDATA%\QuotaBar\QuotaBar.exe" --claude
 ~~~
 
-QuotaBar ne contacte aucun serveur et ne lit aucune clé d’API. Le cache Claude local contient les pourcentages, les échéances et l’heure du relevé. Décocher Claude masque son affichage. Pour arrêter la collecte, utiliser --disconnect.
+Pour arrêter cette collecte, utiliser --disconnect.
 
 La petite fenêtre suit la géométrie de la barre principale de l’Explorateur Windows, y compris lorsqu’elle sort de l’écran. Elle ne réserve pas d’espace. Un chevauchement reste possible avec beaucoup d’applications ouvertes. Les réglages de décalage et le mode « Icône seule » sont accessibles dans le menu. Sur une barre verticale étroite, seule l’icône peut apparaître. Les barres de remplacement et celles des écrans secondaires ne sont pas prises en charge.
 

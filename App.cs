@@ -91,13 +91,22 @@ class App : Application {
         busy=true;
         var next=(Usage[])Panel.sources.Clone();
         await Task.Run(delegate{
-            if(Panel.enabled[0]) try{next[0]=Usage.Cached();} catch(Exception){}
-            if(Panel.enabled[1]) try{next[1]=Usage.Latest();} catch(Exception){}
+            if(Panel.enabled[0]) try{next[0]=Usage.ClaudeNow();} catch(Exception){}
+            if(Panel.enabled[1]) try{next[1]=Usage.CodexNow();} catch(Exception){}
         });
         Panel.sources=next;
         small.InvalidateVisual();big.InvalidateVisual();
         icon.Text="QuotaBar · 5h / 7j"+String.Concat(Enumerable.Range(0,2).Where(i=>Panel.enabled[i]).Select(i=>"\n"+(i==0?"Claude ":"Codex ")+String.Join(" / ",next[i].values.Select(Usage.Show))));
         busy=false;
+    }
+    // Opens a console with the Claude Code sign-in, which stores the token QuotaBar reads.
+    void ConnectClaude(){
+        string exe=Usage.ClaudeExe();
+        if(exe==null){MessageBox.Show("Claude Code introuvable. Installe-le ou ouvre l’appli Claude une fois.","QuotaBar");return;}
+        try{
+            var p=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe","/c \"\""+exe+"\" auth login & echo. & echo Tu peux fermer cette fenetre. & pause\""){UseShellExecute=true});
+            if(p!=null){p.EnableRaisingEvents=true;p.Exited+=delegate{Dispatcher.BeginInvoke(new Action(()=>{Usage.Invalidate();Refresh();}));};}
+        }catch(Exception e){MessageBox.Show(e.Message,"QuotaBar");}
     }
     void Save(){
         try{
@@ -130,7 +139,8 @@ class App : Application {
         info.Deactivated+=delegate{info.Hide();};
         info.KeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Escape)info.Hide();};
         Item("Quotas restants",Details);
-        Item("Actualiser",Refresh);
+        Item("Actualiser",delegate{Usage.Invalidate();Refresh();});
+        Item("Connecter Claude Code…",ConnectClaude);
         menu.Items.Add(new F.ToolStripSeparator());
         var providers=new F.ToolStripMenuItem[2];
         for(int i=0;i<2;i++){

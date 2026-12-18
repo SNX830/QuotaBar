@@ -24,14 +24,15 @@ class Panel : FrameworkElement {
     static void Ring(DrawingContext dc,double x,double y,double r,Brush ink,Meter m){
         double width=r>10?5:2.6;
         dc.DrawEllipse(null,new Pen(track,width),new Point(x,y),r,r);
-        if(m==null || !m.Valid || m.left<=0) return;
+        if(m==null || m.Left<=0) return;
+        double left=m.Left;
         var pen=new Pen(ink,width){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
-        if(m.left>=100){dc.DrawEllipse(null,pen,new Point(x,y),r,r);return;}
-        double angle=m.left*Math.PI/50;
+        if(left>=100){dc.DrawEllipse(null,pen,new Point(x,y),r,r);return;}
+        double angle=left*Math.PI/50;
         var path=new StreamGeometry();
         using(var g=path.Open()){
             g.BeginFigure(new Point(x,y-r),false,false);
-            g.ArcTo(new Point(x+r*Math.Sin(angle),y-r*Math.Cos(angle)),new Size(r,r),0,m.left>50,SweepDirection.Clockwise,true,false);
+            g.ArcTo(new Point(x+r*Math.Sin(angle),y-r*Math.Cos(angle)),new Size(r,r),0,left>50,SweepDirection.Clockwise,true,false);
         }
         dc.DrawGeometry(null,pen,path);
     }
@@ -51,7 +52,7 @@ class Panel : FrameworkElement {
                 dc.DrawLine(new Pen(track,1),new Point(18,y),new Point(W-18,y));
                 dc.DrawEllipse(color,null,new Point(24,y+22),4.5,4.5);
                 Text(dc,i==0?"Claude Code":"ChatGPT / Codex",36,y+11,15,white,true);
-                string seen=u.seen==default(DateTime)?"En attente":u.seen.ToString("'Relevé le 'dd/MM' à 'HH:mm");
+                string seen=u.note!=null?u.note:u.seen==default(DateTime)?"En attente":u.seen.ToString(u.live?"'À jour · 'HH:mm":"'Relevé le 'dd/MM' à 'HH:mm");
                 Text(dc,seen,246,y+14,11,muted);
             }
             for(int j=0;j<2;j++){
@@ -61,7 +62,7 @@ class Panel : FrameworkElement {
                     Ring(dc,x+25,y+74,22,color,m);
                     Text(dc,j==0?"5 heures":"Semaine",x+60,y+43,12,muted);
                     Text(dc,Usage.Show(m),x+59,y+57,24,white,true);
-                    string date=m==null?"Indisponible":!m.Valid?"Relevé expiré":DateTimeOffset.FromUnixTimeSeconds(m.reset).ToLocalTime().ToString("'↻ 'dd/MM' à 'HH:mm");
+                    string date=m==null?"Indisponible":m.When;
                     Text(dc,date,x+60,y+91,11,muted);
                 } else {
                     double x=narrow?6:9+row*156+j*76, top=narrow?3+50*row+25*j:3;
