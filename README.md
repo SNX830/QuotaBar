@@ -26,14 +26,14 @@ QuotaBar affiche ce qu'il te **reste** sur les limites de 5 heures et de 7 jours
 
 <table>
 <tr>
-<td align="center"><img src="docs/panneau.png" alt="Panneau de détails" width="420"><br><sub>Panneau de détails</sub></td>
-<td align="center"><img src="docs/flottante.png" alt="Fenêtre flottante" width="260"><br><sub>Fenêtre flottante</sub></td>
+<td align="center"><img src="docs/panneau.png" alt="Panneau de détails" width="440"><br><sub>Panneau de détails</sub></td>
+<td align="center"><img src="docs/flottante.png" alt="Fenêtre flottante" width="300"><br><sub>Fenêtre flottante</sub></td>
 </tr>
 </table>
 
-<p align="center"><img src="docs/barre.png" alt="Indicateur dans la barre des tâches" width="620"><br><sub>Indicateur dans la barre des tâches</sub></p>
+<p align="center"><img src="docs/barre.png" alt="Indicateur dans une barre des tâches transparente" width="558"><br><sub>Indicateur dans une barre des tâches transparente</sub></p>
 
-<sub>Les images sont générées avec des données de démonstration (`QuotaBar.exe --previews`).</sub>
+<sub>Captures réelles sous Windows 11.</sub>
 
 ## Installation
 
@@ -62,6 +62,8 @@ Pour mettre à jour, quitte QuotaBar (clic droit → **Quitter**) puis relance `
 | Clic droit → **Démarrer avec Windows** | Active ou désactive le lancement à l'ouverture de session. |
 | Fenêtre flottante : glisser | La déplace. Un simple clic ouvre les détails. |
 | Fenêtre flottante : clic droit → **Figer la position** | La verrouille sur place. Le même menu permet de la fermer. |
+
+<p align="center"><img src="docs/menu.png" alt="Menu du clic droit" width="271"><br><sub>Menu du clic droit</sub></p>
 
 Sous les deux anneaux de chaque service, le panneau indique la date de la prochaine réinitialisation. À droite du nom, il affiche l'heure du dernier relevé, ou la raison d'un souci (« Hors ligne », « Session expirée », etc.).
 
@@ -105,7 +107,6 @@ Le projet est en C# (WPF et WinForms), sans dépendance externe. Il se compile a
 .\build.cmd                                              # compile QuotaBar.exe
 Start-Process -Wait .\QuotaBar.exe --test; Get-Content test.log
 Start-Process -Wait .\QuotaBar.exe --smoke               # crée le panneau et l'icône sans rien configurer
-Start-Process -Wait .\QuotaBar.exe --previews            # régénère les images de docs\
 ```
 
 | Fichier | Rôle |
@@ -114,7 +115,7 @@ Start-Process -Wait .\QuotaBar.exe --previews            # régénère les image
 | `Panel.cs` | Dessin des anneaux, de la barre, du panneau et de la fenêtre flottante |
 | `Usage.cs` | Lecture des quotas en direct et en secours local |
 | `Setup.cs` | Ajout ou retrait de la ligne de statut de Claude Code |
-| `Tests.cs`, `Previews.cs` | Tests et génération des images du README |
+| `Tests.cs` | Tests des calculs, de l'affichage et des sources |
 
 ---
 

@@ -282,7 +282,6 @@ class App : Application {
     [STAThread] static int Main(string[] args){
         if(args.Contains("--connect") || args.Contains("--disconnect"))return Setup.Run(args.Contains("--disconnect"));
         if(args.Contains("--test"))return Tests.Run();
-        if(args.Contains("--previews"))return Previews.Run();
         if(args.Contains("--claude")){try{Usage.Collect();return 0;}catch(Exception){return 1;}}
         bool first;
         using(var guard=new System.Threading.Mutex(true,@"Local\QuotaBar-SNX830",out first)){
