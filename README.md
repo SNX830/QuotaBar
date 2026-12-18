@@ -34,7 +34,7 @@ QuotaBar affiche ce qu'il te **reste** sur les limites de 5 heures et de 7 jours
 
 <p align="center"><img src="docs/barre.png" alt="Indicateur dans une barre des tâches transparente" width="558"><br><sub>Indicateur dans une barre des tâches transparente</sub></p>
 
-<sub>Captures réelles sous Windows 11.</sub>
+<sub>Captures réelles sous Windows 11. Celle de la fenêtre flottante a été agrandie par IA pour la netteté.</sub>
 
 ## Installation
 
