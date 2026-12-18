@@ -153,14 +153,15 @@ class Usage {
     }
 
     // ---------- Polling with fallbacks ----------
+    public static int interval=60; // seconds, set from the menu
     static Usage[] last={null,null};
     static DateTime[] next={DateTime.MinValue,DateTime.MinValue};
     static Usage Poll(int i,Func<Usage> live,Func<Usage> local) {
         if(last[i]!=null && DateTime.Now<next[i]) return last[i];
         Usage u;
         try {u=live();} catch(Exception) {u=new Usage{note="Erreur de lecture"};}
-        // 60 s between server calls, 5 min after an error.
-        next[i]=DateTime.Now.AddSeconds(u.Any?60:300);
+        // Chosen interval between server calls (a little less, to match the timer), at least 5 min after an error.
+        next[i]=DateTime.Now.AddSeconds(u.Any?interval-2:Math.Max(interval,300));
         if(!u.Any) {
             Usage old=last[i]!=null && last[i].Any ? last[i] : null;
             Usage fallback=null;

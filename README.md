@@ -10,13 +10,13 @@ Indicateur Windows des quotas **restants** de Claude Code et de Codex, sur cinq 
 
 1. Sous Windows 10 récent ou 11 x64 avec .NET Framework 4.8, extraire le ZIP puis lancer **Installer.cmd**. Depuis les sources, le script compile automatiquement avec le compilateur Windows. Aucune installation de SDK ni élévation requise.
 2. Choisir **O** pour connecter Claude Code, puis relancer Claude Code et envoyer une requête. Choisir **N** pour utiliser uniquement Codex et décocher Claude dans le menu.
-3. Cliquer sur les anneaux ou sur l’icône dans la zone de notification pour les détails. Échap ou un clic à l’extérieur ferme le panneau. Le clic droit permet de sélectionner les services, de déplacer l’indicateur, de l’actualiser, de gérer le démarrage ou de quitter.
+3. L’indicateur n’a ni fond ni contour : il prend l’apparence de la barre des tâches, transparente ou non. Cliquer sur les anneaux ou sur l’icône dans la zone de notification ouvre les détails dans un panneau en verre acrylique, comme les menus de Windows 11. Échap ou un clic à l’extérieur ferme le panneau. Le clic droit permet de sélectionner les services, de déplacer l’indicateur, de l’actualiser, de gérer le démarrage ou de quitter.
 
 L’installation copie QuotaBar.exe dans %LOCALAPPDATA%\QuotaBar. Le premier lancement active le démarrage à l’ouverture de session via la valeur QuotaBar de HKCU\Software\Microsoft\Windows\CurrentVersion\Run. Pour une mise à jour, quitter l'application avant de relancer l'installateur.
 
 ## Sources et limites
 
-- **En direct (par défaut)** : toutes les 60 secondes, QuotaBar interroge les mêmes adresses que les applis officielles, avec les jetons de connexion déjà présents sur le PC. Le jeton Codex (CODEX_HOME\auth.json) n'est envoyé qu'à chatgpt.com, celui de Claude Code (CLAUDE_CONFIG_DIR\.credentials.json) qu'à anthropic.com / claude.com. Les valeurs incluent donc la consommation faite depuis un autre appareil. Ces adresses ne sont pas documentées publiquement et peuvent changer.
+- **En direct (par défaut)** : toutes les 60 secondes (réglable de 30 secondes à 10 minutes via **Actualisation** dans le clic droit), QuotaBar interroge les mêmes adresses que les applis officielles, avec les jetons de connexion déjà présents sur le PC. Le jeton Codex (CODEX_HOME\auth.json) n'est envoyé qu'à chatgpt.com, celui de Claude Code (CLAUDE_CONFIG_DIR\.credentials.json) qu'à anthropic.com / claude.com. Les valeurs incluent donc la consommation faite depuis un autre appareil. Ces adresses ne sont pas documentées publiquement et peuvent changer.
 - **Claude** : l'appli de bureau garde sa connexion chiffrée et n'exécute pas la ligne de statut. Il faut donc connecter Claude Code une fois en terminal via le menu **Connecter Claude Code…** (équivalent de `claude auth login`). QuotaBar renouvelle ensuite le jeton lui-même quand il expire.
 - **Secours local** : si le serveur est injoignable, QuotaBar affiche le dernier relevé local (journaux JSONL de Codex sous CODEX_HOME\sessions, ou cache de la ligne de statut Claude Code en terminal) et l'indique à la place de l'heure. Un quota dont l'échéance est passée est affiché à 100 %.
 

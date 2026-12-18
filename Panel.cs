@@ -14,11 +14,16 @@ class Panel : FrameworkElement {
     public double W {get{return detail?380:narrow?88:Count*156+4;}}
     public double H {get{return detail?Count*125+48:narrow?Count*50+6:30;}}
     static Brush Ink(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(s));}
-    static Brush muted=Ink("#B9C9DF"),white=Ink("#F6FAFF"),track=Ink("#384559");
+    // Follows the Windows taskbar theme (light or dark), like the system flyouts.
+    public static bool light;
+    static Brush white {get{return light?Ink("#E6000000"):Ink("#FFFFFFFF");}}
+    static Brush muted {get{return light?Ink("#9E000000"):Ink("#C5FFFFFF");}}
+    static Brush track {get{return light?Ink("#24000000"):Ink("#33FFFFFF");}}
+    static FontFamily font=Fonts.SystemFontFamilies.Any(f=>f.Source=="Segoe UI Variable Text")?new FontFamily("Segoe UI Variable Text"):new FontFamily("Segoe UI");
     static Brush[] colors={Ink("#FF996C"),Ink("#6DACFF")};
     void Text(DrawingContext dc,string label,double x,double y,double size,Brush ink,bool bold=false){
         var ft=new FormattedText(label,CultureInfo.GetCultureInfo("fr-FR"),FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,bold?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal),size,ink,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            new Typeface(font,FontStyles.Normal,bold?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal),size,ink,VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(ft,new Point(x,y));
     }
     static void Ring(DrawingContext dc,double x,double y,double r,Brush ink,Meter m){
@@ -37,8 +42,9 @@ class Panel : FrameworkElement {
         dc.DrawGeometry(null,pen,path);
     }
     protected override void OnRender(DrawingContext dc){
-        dc.DrawRoundedRectangle(new LinearGradientBrush(InkColor("#F3223047"),InkColor("#F5111723"),60),
-            new Pen(Ink("#48566B"),1),new Rect(.5,.5,W-1,H-1),detail?14:9,detail?14:9);
+        // No background: the panel shows the Windows acrylic behind it, and the bar shows the
+        // taskbar itself. Alpha 1 keeps the bar clickable while staying invisible.
+        dc.DrawRectangle(detail?Brushes.Transparent:Ink("#01000000"),null,new Rect(0,0,W,H));
         if(detail){
             Text(dc,"Quotas restants",18,11,17,white,true);
             Text(dc,"5 HEURES   /   7 JOURS",251,17,10,muted,true);

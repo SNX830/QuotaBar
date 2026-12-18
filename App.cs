@@ -21,6 +21,10 @@ class App : Application {
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr z,int x,int y,int w,int height,uint flags);
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+    [StructLayout(LayoutKind.Sequential)] struct Margins {public int l,r,t,b;}
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
+    [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr h,ref Margins m);
+    static readonly int[] periods={30,60,120,300,600};
     static string prefs=Path.Combine(Usage.Data,"options.txt");
     const string key=@"Software\Microsoft\Windows\CurrentVersion\Run";
     static string command="\""+F.Application.ExecutablePath+"\"";
@@ -30,17 +34,31 @@ class App : Application {
     Window bar,info;
     int offset;
     bool busy,onlyTray;
+    DispatcherTimer slow;
     Window Make(Panel panel){
+        // The bar is a layered, see-through window. The panel is a normal window so that
+        // Windows can draw its own acrylic backdrop behind it, as in the tray flyouts.
         var w=new Window{Title="QuotaBar",Content=panel,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
-            ShowActivated=panel==big,ShowInTaskbar=false,Topmost=true,AllowsTransparency=true,Background=Brushes.Transparent};
+            ShowActivated=panel==big,ShowInTaskbar=false,Topmost=true,AllowsTransparency=panel==small,Background=Brushes.Transparent};
         w.SourceInitialized+=delegate{
             var src=HwndSource.FromHwnd(new WindowInteropHelper(w).Handle);
+            if(panel==big){
+                src.CompositionTarget.BackgroundColor=Colors.Transparent;
+                var m=new Margins{l=-1,r=-1,t=-1,b=-1};
+                DwmExtendFrameIntoClientArea(src.Handle,ref m);
+                Attr(src.Handle,33,2);  // rounded corners
+                Attr(src.Handle,38,3);  // acrylic backdrop of transient windows
+            }
             src.AddHook(delegate(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled){
                 if(msg==0x21 && panel==small){handled=true;return new IntPtr(3);}return IntPtr.Zero;
             });
         };
         w.MouseRightButtonUp+=delegate{menu.Show(F.Cursor.Position);};
         return w;
+    }
+    static void Attr(IntPtr h,int attr,int value){try{DwmSetWindowAttribute(h,attr,ref value,4);}catch(Exception){}}
+    static bool LightTheme(){
+        return Equals(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","SystemUsesLightTheme",0),1);
     }
     void Put(Window w,Panel p,int x,int y,double scale){
         int width=(int)Math.Ceiling(p.W*scale),height=(int)Math.Ceiling(p.H*scale);
@@ -78,6 +96,7 @@ class App : Application {
     }
     void Details(){
         if(info.IsVisible){info.Hide();return;}
+        Attr(new WindowInteropHelper(info).EnsureHandle(),20,Panel.light?0:1); // dark or light acrylic
         var pt=F.Cursor.Position;
         var area=F.Screen.FromPoint(pt).Bounds;
         double scale=Math.Max(1,GetDpiForWindow(FindWindow("Shell_TrayWnd",null))/96.0);
@@ -89,6 +108,8 @@ class App : Application {
     async void Refresh(){
         if(busy)return;
         busy=true;
+        bool light=LightTheme();
+        if(light!=Panel.light){Panel.light=light;small.InvalidateVisual();}
         var next=(Usage[])Panel.sources.Clone();
         await Task.Run(delegate{
             if(Panel.enabled[0]) try{next[0]=Usage.ClaudeNow();} catch(Exception){}
@@ -111,7 +132,7 @@ class App : Application {
     void Save(){
         try{
             Directory.CreateDirectory(Usage.Data);
-            File.WriteAllLines(prefs,new[]{Panel.enabled[0].ToString(),Panel.enabled[1].ToString(),offset.ToString(),onlyTray.ToString()});
+            File.WriteAllLines(prefs,new[]{Panel.enabled[0].ToString(),Panel.enabled[1].ToString(),offset.ToString(),onlyTray.ToString(),Usage.interval.ToString()});
         }catch(Exception e){MessageBox.Show(e.Message);}
         info.Hide();small.InvalidateVisual();big.InvalidateVisual();Follow();Refresh();
     }
@@ -132,7 +153,9 @@ class App : Application {
             var p=File.ReadAllLines(prefs);
             Panel.enabled=new[]{bool.Parse(p[0]),bool.Parse(p[1])};
             offset=int.Parse(p[2]);onlyTray=bool.Parse(p[3]);
+            int sec=int.Parse(p[4]); if(periods.Contains(sec))Usage.interval=sec;
         }catch(Exception){}
+        Panel.light=LightTheme();
         if(!Panel.enabled.Any(b=>b))Panel.enabled[1]=true;
         bar=Make(small);info=Make(big);
         bar.MouseLeftButtonUp+=delegate{Details();};
@@ -150,6 +173,16 @@ class App : Application {
             });
         }
         var tray=Item("Icône seule",delegate{onlyTray=!onlyTray;Save();});
+        var every=new F.ToolStripMenuItem("Actualisation");
+        foreach(int sec in periods){
+            int k=sec;
+            var it=(F.ToolStripMenuItem)every.DropDownItems.Add(k<60?k+" secondes":k==60?"1 minute":k/60+" minutes");
+            it.Click+=delegate{Usage.interval=k;slow.Interval=TimeSpan.FromSeconds(k);Usage.Invalidate();Save();};
+        }
+        every.DropDownOpening+=delegate{
+            for(int i=0;i<periods.Length;i++)((F.ToolStripMenuItem)every.DropDownItems[i]).Checked=periods[i]==Usage.interval;
+        };
+        menu.Items.Add(every);
         Item("Décaler vers le début de la barre",delegate{offset+=24;Save();});
         Item("Rapprocher de l’horloge",delegate{offset=Math.Max(0,offset-24);Save();});
         Item("Réinitialiser la position",delegate{offset=0;Save();});
@@ -179,7 +212,7 @@ class App : Application {
         if(!File.Exists(prefs)){StartupOption(true);Save();}
         var fast=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
         fast.Tick+=delegate{Follow();};fast.Start();
-        var slow=new DispatcherTimer{Interval=TimeSpan.FromSeconds(15)};
+        slow=new DispatcherTimer{Interval=TimeSpan.FromSeconds(Usage.interval)};
         slow.Tick+=delegate{Refresh();};slow.Start();Refresh();
     }
     [STAThread] static int Main(string[] args){

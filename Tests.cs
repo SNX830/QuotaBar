@@ -24,7 +24,10 @@ class Tests{
                 var p=new Panel(detail);
                 p.Measure(new Size(p.W,p.H));p.Arrange(new Rect(0,0,p.W,p.H));p.UpdateLayout();
                 var bmp=new RenderTargetBitmap((int)p.W*2,(int)p.H*2,192,192,PixelFormats.Pbgra32);
-                bmp.Render(p);
+                // Previews sit on a dark backdrop standing in for the taskbar and the acrylic.
+                var back=new DrawingVisual();
+                using(var dc=back.RenderOpen())dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x20,0x20,0x20)),null,new Rect(0,0,p.W,p.H),detail?8:0,detail?8:0);
+                bmp.Render(back);bmp.Render(p);
                 var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
                 using(var f=File.Create(detail?"detail.png":"bar.png"))png.Save(f);
             }
