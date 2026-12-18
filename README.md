@@ -7,6 +7,7 @@
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?logo=windows11&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![Aucune dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-2EA043)
+![Licence MIT](https://img.shields.io/badge/licence-MIT-yellow)
 
 ![QuotaBar : la barre, le panneau de détails et la fenêtre flottante](docs/apercu.png)
 
@@ -27,7 +28,7 @@ QuotaBar affiche ce qu'il te **reste** sur les limites de 5 heures et de 7 jours
 <table>
 <tr>
 <td align="center"><img src="docs/panneau.png" alt="Panneau de détails" width="440"><br><sub>Panneau de détails</sub></td>
-<td align="center"><img src="docs/flottante.png" alt="Fenêtre flottante" width="300"><br><sub>Fenêtre flottante</sub></td>
+<td align="center"><img src="docs/flottante.png" alt="Fenêtre flottante" width="285"><br><sub>Fenêtre flottante</sub></td>
 </tr>
 </table>
 
@@ -116,6 +117,10 @@ Start-Process -Wait .\QuotaBar.exe --smoke               # crée le panneau et l
 | `Usage.cs` | Lecture des quotas en direct et en secours local |
 | `Setup.cs` | Ajout ou retrait de la ligne de statut de Claude Code |
 | `Tests.cs` | Tests des calculs, de l'affichage et des sources |
+
+## Licence
+
+Distribué sous licence [MIT](LICENSE) : tu peux utiliser, modifier et redistribuer QuotaBar librement, à condition de conserver la mention de copyright.
 
 ---
 
